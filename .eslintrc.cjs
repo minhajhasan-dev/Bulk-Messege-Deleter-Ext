@@ -34,6 +34,8 @@ module.exports = {
   plugins: ['@typescript-eslint', 'react', 'react-hooks', 'import'],
   rules: {
     'react/react-in-jsx-scope': 'off',
+    // React deprecated defaultProps on function components; use default arguments instead.
+    'react/require-default-props': ['error', { functions: 'defaultArguments' }],
     'import/extensions': [
       'error',
       'ignorePackages',

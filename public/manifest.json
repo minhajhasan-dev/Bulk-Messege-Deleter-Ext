@@ -1,16 +1,24 @@
 {
   "manifest_version": 3,
   "name": "Bulk Message Deleter",
-  "version": "0.1.0",
-  "description": "Side-panel extension to preview and delete your own messages with filters",
-  "action": {
-    "default_title": "Bulk Message Deleter"
+  "version": "0.2.0",
+  "description": "Find, check and unsend your own Messenger messages in bulk. Paced, capped, stoppable, with a CSV log.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
-  "permissions": ["storage", "sidePanel", "tabs", "scripting"],
-  "host_permissions": [
-    "https://*.facebook.com/*",
-    "https://*.messenger.com/*"
-  ],
+  "action": {
+    "default_title": "Bulk Message Deleter",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "permissions": ["storage", "sidePanel", "scripting"],
+  "host_permissions": ["https://*.facebook.com/*", "https://*.messenger.com/*"],
   "background": {
     "service_worker": "background.js"
   },

@@ -4,8 +4,8 @@ import React from 'react';
 import App from './App';
 
 describe('App', () => {
-  it('renders heading', () => {
+  it('renders the chat list heading', () => {
     render(<App />);
-    expect(screen.getByText(/Bulk Message Deleter/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your chats' })).toBeInTheDocument();
   });
 });

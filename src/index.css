@@ -2,6 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light only: the UI sets its own surfaces, so a dark color-scheme made text unreadable. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+:focus-visible {
+  outline: 2px solid #1f6f5c;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-pine px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-pine-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-quiet {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium text-pine transition-colors hover:bg-pine-soft disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink;
+  }
+
+  /* Segmented control built from real radio inputs (keyboard + screen reader friendly). */
+  .segmented {
+    @apply flex rounded-lg border border-line bg-white p-0.5;
+  }
+
+  .segmented label {
+    @apply flex-1 cursor-pointer rounded-md px-2 py-1.5 text-center text-[13px] text-muted transition-colors;
+  }
+
+  .segmented input:checked + span {
+    @apply font-semibold text-ink;
+  }
+
+  .segmented label:has(input:checked) {
+    @apply bg-pine-soft;
+  }
+
+  .segmented label:has(input:focus-visible) {
+    outline: 2px solid #1f6f5c;
+    outline-offset: 1px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
