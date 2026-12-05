@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import { storageSet } from '../extension/shared/extensionApi';
+
+export const DEBUG_STORAGE_KEY = 'bmd.debug';
 
 export type Person = {
   id: string;
@@ -7,6 +10,10 @@ export type Person = {
   threadId?: string;
   lastActivityTs?: number | null;
   unread?: boolean;
+  /** Last message in the thread was an attachment (from the chats-list preview). */
+  hasAttachment?: boolean;
+  /** Absolute thread URL, used to open the conversation. */
+  href?: string;
 };
 
 export type Message = {
@@ -40,6 +47,10 @@ export type LogEntry = { ts: number; level: 'info' | 'warn' | 'error'; message: 
 export type AppState = {
   people: Person[];
   loadingPeople: boolean;
+  /** Why the people list could not load (wrong page, logged out, unreachable…), or null. */
+  peopleError: string | null;
+  /** Debug mode: the adapter dumps what it resolved to the page console. Persisted. */
+  debug: boolean;
   searchQuery: string;
   selectedPerson: Person | null;
   filters: Filters;
@@ -51,6 +62,8 @@ export type AppState = {
 
   setPeople: (p: Person[]) => void;
   setLoadingPeople: (b: boolean) => void;
+  setPeopleError: (e: string | null) => void;
+  setDebug: (b: boolean) => void;
   setSearchQuery: (q: string) => void;
   setSelectedPerson: (p: Person | null) => void;
   setFilters: (f: Filters) => void;
@@ -65,6 +78,8 @@ export type AppState = {
 export const useAppStore = create<AppState>((set) => ({
   people: [],
   loadingPeople: false,
+  peopleError: null,
+  debug: false,
   searchQuery: '',
   selectedPerson: null,
   filters: { type: 'includeAttachments', timeWindow: null },
@@ -76,6 +91,11 @@ export const useAppStore = create<AppState>((set) => ({
 
   setPeople: (p) => set({ people: p }),
   setLoadingPeople: (b) => set({ loadingPeople: b }),
+  setPeopleError: (e) => set({ peopleError: e }),
+  setDebug: (b) => {
+    set({ debug: b });
+    storageSet(DEBUG_STORAGE_KEY, b);
+  },
   setSearchQuery: (q) => set({ searchQuery: q }),
   setSelectedPerson: (p) => set({ selectedPerson: p }),
   setFilters: (f) => set({ filters: f }),

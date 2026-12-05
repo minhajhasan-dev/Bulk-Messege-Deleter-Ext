@@ -1,9 +1,28 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { motion, AnimatePresence } from 'framer-motion';
-import { sendMessage } from '../extension/shared/extensionApi';
+import { getActiveTab, sendToTab } from '../extension/shared/extensionApi';
+import type { ConversationRecord } from '../extension/shared/protocol';
+import { isMessengerUrl } from '../content/parse';
 import { Person, useAppStore } from '../store/appStore';
+
+const PAGE_SIZE = 100;
+const MAX_SCROLLS_PER_PAGE = 20;
+// Listing scrolls the chats list with paced waits; allow it far longer than a single action.
+const LIST_TIMEOUT_MS = 120_000;
+
+function toPerson(r: ConversationRecord): Person {
+  return {
+    id: r.threadId,
+    threadId: r.threadId,
+    name: r.name,
+    href: r.href,
+    lastActivityTs: r.lastActivityTs,
+    unread: r.unread,
+    hasAttachment: r.hasAttachment,
+  };
+}
 
 function PersonRow({ p, onClick }: { p: Person; onClick: () => void }) {
   return (
@@ -27,6 +46,7 @@ function PersonRow({ p, onClick }: { p: Person; onClick: () => void }) {
           </div>
         ) : null}
       </div>
+      {p.hasAttachment ? <span className="text-[10px] text-gray-500">attachment</span> : null}
       {p.unread ? (
         <span className="text-[10px] px-1.5 py-0.5 bg-blue-600 text-white rounded">unread</span>
       ) : null}
@@ -35,31 +55,66 @@ function PersonRow({ p, onClick }: { p: Person; onClick: () => void }) {
 }
 
 export default function PeopleList({ onSelect }: { onSelect: (p: Person) => void }) {
-  const { people, setPeople, loadingPeople, setLoadingPeople } = useAppStore();
+  const { people, setPeople, loadingPeople, setLoadingPeople, peopleError, setPeopleError } =
+    useAppStore();
   const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const parentRef = useRef<HTMLDivElement | null>(null);
+  const inflight = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
+  const load = useCallback(
+    async (maxConversations: number) => {
+      // One listing at a time: two would fight over the page's scroll position.
+      if (inflight.current) return;
+      inflight.current = true;
+      setLoadingPeople(true);
+      setPeopleError(null);
       try {
-        setLoadingPeople(true);
-        const resp = (await sendMessage({ type: 'getPeople' })) as
-          | { ok?: boolean; people?: unknown }
-          | undefined;
-        if (active && resp?.ok && Array.isArray(resp.people)) {
-          setPeople(resp.people as Person[]);
+        const tab = await getActiveTab();
+        if (!tab) {
+          setPeopleError('No active tab found.');
+          return;
         }
-      } catch {
-        // ignore
+        if (tab.url !== null && !isMessengerUrl(tab.url)) {
+          setPeopleError('Open facebook.com/messages or messenger.com in this tab, then reload.');
+          return;
+        }
+        const { debug } = useAppStore.getState();
+        const res = await sendToTab(
+          tab.id,
+          { type: 'getPeople', debug, maxConversations, maxScrolls: MAX_SCROLLS_PER_PAGE },
+          { timeoutMs: LIST_TIMEOUT_MS },
+        );
+        if (debug) {
+          // eslint-disable-next-line no-console
+          console.log('[BMD] getPeople', res);
+        }
+        if (!res.ok) {
+          setPeopleError(res.detail);
+          return;
+        }
+        setPeople(res.data.map(toPerson));
+        if (res.data.length === 0) {
+          setPeopleError('No conversations found. Turn on Debug and check the page console.');
+        }
       } finally {
+        inflight.current = false;
         setLoadingPeople(false);
       }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [setLoadingPeople, setPeople]);
+    },
+    [setLoadingPeople, setPeople, setPeopleError],
+  );
+
+  // Load once; coming back from a conversation keeps the list instead of re-scrolling the page.
+  useEffect(() => {
+    if (useAppStore.getState().people.length === 0) load(PAGE_SIZE);
+  }, [load]);
+
+  const onLoadMore = useCallback(() => {
+    const next = limit + PAGE_SIZE;
+    setLimit(next);
+    load(next);
+  }, [limit, load]);
 
   const fuse = useMemo(() => new Fuse(people, { keys: ['name'], threshold: 0.3 }), [people]);
   const items = useMemo(() => {
@@ -132,7 +187,29 @@ export default function PeopleList({ onSelect }: { onSelect: (p: Person) => void
           </div>
         )}
       </div>
-      {loadingPeople ? <div className="p-2 text-xs text-gray-500">Loading…</div> : null}
+      {peopleError ? <div className="p-2 text-xs text-red-600">{peopleError}</div> : null}
+      <div className="p-2 flex items-center gap-2 text-xs">
+        {loadingPeople ? <span className="text-gray-500">Loading…</span> : null}
+        <button
+          type="button"
+          className="px-2 py-1 border rounded disabled:opacity-50"
+          disabled={loadingPeople}
+          onClick={() => load(limit)}
+        >
+          Reload
+        </button>
+        {people.length >= limit ? (
+          <button
+            type="button"
+            className="px-2 py-1 border rounded disabled:opacity-50"
+            disabled={loadingPeople}
+            onClick={onLoadMore}
+          >
+            Load more
+          </button>
+        ) : null}
+        <span className="ml-auto text-gray-500">{people.length} chats</span>
+      </div>
     </div>
   );
 }

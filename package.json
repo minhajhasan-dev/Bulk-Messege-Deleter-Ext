@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.config.content.ts",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",

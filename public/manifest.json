@@ -6,7 +6,7 @@
   "action": {
     "default_title": "Bulk Message Deleter"
   },
-  "permissions": ["storage", "sidePanel", "tabs", "scripting"],
+  "permissions": ["storage", "sidePanel", "scripting"],
   "host_permissions": ["https://*.facebook.com/*", "https://*.messenger.com/*"],
   "background": {
     "service_worker": "background.js"
