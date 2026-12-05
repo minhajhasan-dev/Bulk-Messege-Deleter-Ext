@@ -1,20 +1,23 @@
 {
   "name": "bulk-message-deleter-ext",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Browser extension project scaffolded with Vite + React + TypeScript, configured with ESLint (Airbnb), Prettier, Tailwind, and Vitest",
+  "description": "Find, check and unsend your own Messenger messages in bulk. Paced, capped, stoppable, with a CSV log.",
   "type": "module",
   "engines": {
     "node": ">=18.17"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.config.content.ts",
     "preview": "vite preview",
     "test": "vitest",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "format": "prettier --write .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typecheck": "tsc --noEmit",
+    "test:run": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run test:run && npm run build"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

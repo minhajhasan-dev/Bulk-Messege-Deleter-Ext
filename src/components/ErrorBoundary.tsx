@@ -15,9 +15,11 @@ class ErrorBoundary extends React.Component<Props, State> {
     return { hasError: true, error };
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars, class-methods-use-this
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    // Could log to monitoring here in real app
+    // Keep the details in the side panel's DevTools console for bug reports.
+    // eslint-disable-next-line no-console
+    console.error('[Bulk Message Deleter]', error, info.componentStack);
   }
 
   handleReset() {
@@ -30,10 +32,13 @@ class ErrorBoundary extends React.Component<Props, State> {
 
     if (hasError) {
       return (
-        <div className="p-4 text-sm">
-          <div className="font-semibold text-red-600">Something went wrong</div>
-          <div className="mt-1 text-xs text-gray-600">{error?.message || 'Unknown error'}</div>
-          <button type="button" onClick={this.handleReset} className="mt-2 px-2 py-1 border rounded">
+        <div className="flex h-full flex-col items-start justify-center gap-2 p-6">
+          <h1 className="text-base font-semibold">The panel hit an error</h1>
+          <p className="text-sm text-muted">
+            {error?.message || 'Unknown error'}. Try again; if it keeps happening, close and reopen
+            the side panel.
+          </p>
+          <button type="button" onClick={this.handleReset} className="btn-primary mt-2">
             Try again
           </button>
         </div>
