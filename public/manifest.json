@@ -7,10 +7,7 @@
     "default_title": "Bulk Message Deleter"
   },
   "permissions": ["storage", "sidePanel", "tabs", "scripting"],
-  "host_permissions": [
-    "https://*.facebook.com/*",
-    "https://*.messenger.com/*"
-  ],
+  "host_permissions": ["https://*.facebook.com/*", "https://*.messenger.com/*"],
   "background": {
     "service_worker": "background.js"
   },

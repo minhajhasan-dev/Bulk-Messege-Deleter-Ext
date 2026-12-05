@@ -1,10 +1,10 @@
+// eslint-disable-next-line import/prefer-default-export -- more exports land in Phase 3
 export function isLikelyMyMessage(el: Element): boolean {
-  const role = el.getAttribute('role') || '';
   const ariaLabel = el.getAttribute('aria-label') || '';
   const className = el.className || '';
   const dataTestid = el.getAttribute('data-testid') || '';
 
-  if (/you[:\-]/i.test(ariaLabel)) return true;
+  if (/you[:-]/i.test(ariaLabel)) return true;
   if (/outgoing|own|self|me|yours/i.test(className)) return true;
   if (/outgoing|own_message|self_message/i.test(dataTestid)) return true;
 

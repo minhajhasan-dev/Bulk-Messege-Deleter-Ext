@@ -6,8 +6,11 @@
  */
 
 // Lightweight internal event emitter for the dev shim
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Listener = (message: any, sender?: unknown, sendResponse?: (response?: unknown) => void) => void;
+type Listener = (
+  message: unknown,
+  sender?: unknown,
+  sendResponse?: (response?: unknown) => void,
+) => void;
 
 const listeners = new Set<Listener>();
 let devShimBootstrapped = false;
@@ -48,6 +51,16 @@ function isDevShimEnabled(): boolean {
 
 export const devShimActive = isDevShimEnabled();
 
+function dispatchShimMessage(message: unknown) {
+  listeners.forEach((l) => {
+    try {
+      l(message);
+    } catch {
+      // ignore listener errors in shim
+    }
+  });
+}
+
 function bootstrapDevShimIfNeeded() {
   if (!devShimActive || devShimBootstrapped) return;
   devShimBootstrapped = true;
@@ -65,17 +78,6 @@ function bootstrapDevShimIfNeeded() {
     };
     dispatchShimMessage({ type: 'state', payload });
   }, 50);
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function dispatchShimMessage(message: any) {
-  listeners.forEach((l) => {
-    try {
-      l(message);
-    } catch {
-      // ignore listener errors in shim
-    }
-  });
 }
 
 export function onMessageAdd(cb: Listener): void {
@@ -117,7 +119,17 @@ export async function sendMessage(message: any): Promise<unknown> {
     // In the dev shim, just loop messages back to listeners and return a canned response for known types
     setTimeout(() => dispatchShimMessage(message), 0);
     if (message?.type === 'getState') {
-      return { ok: true, state: { site: 'localhost', progress: {}, status: 'idle', threads: [], selectedIds: [], errors: [] } };
+      return {
+        ok: true,
+        state: {
+          site: 'localhost',
+          progress: {},
+          status: 'idle',
+          threads: [],
+          selectedIds: [],
+          errors: [],
+        },
+      };
     }
     return { ok: true, echo: message };
   }

@@ -22,10 +22,14 @@ function PersonRow({ p, onClick }: { p: Person; onClick: () => void }) {
       <div className="flex-1 min-w-0">
         <div className="truncate font-medium">{p.name}</div>
         {p.lastActivityTs ? (
-          <div className="text-[10px] text-gray-500">{new Date(p.lastActivityTs).toLocaleString()}</div>
+          <div className="text-[10px] text-gray-500">
+            {new Date(p.lastActivityTs).toLocaleString()}
+          </div>
         ) : null}
       </div>
-      {p.unread ? <span className="text-[10px] px-1.5 py-0.5 bg-blue-600 text-white rounded">unread</span> : null}
+      {p.unread ? (
+        <span className="text-[10px] px-1.5 py-0.5 bg-blue-600 text-white rounded">unread</span>
+      ) : null}
     </motion.button>
   );
 }
@@ -40,9 +44,11 @@ export default function PeopleList({ onSelect }: { onSelect: (p: Person) => void
     (async () => {
       try {
         setLoadingPeople(true);
-        const resp = (await sendMessage({ type: 'getPeople' })) as any;
+        const resp = (await sendMessage({ type: 'getPeople' })) as
+          | { ok?: boolean; people?: unknown }
+          | undefined;
         if (active && resp?.ok && Array.isArray(resp.people)) {
-          setPeople(resp.people);
+          setPeople(resp.people as Person[]);
         }
       } catch {
         // ignore
@@ -63,14 +69,15 @@ export default function PeopleList({ onSelect }: { onSelect: (p: Person) => void
 
   const useVirtual = items.length > 50;
 
-  const rowVirtualizer = useVirtual
-    ? useVirtualizer({
-        count: items.length,
-        getScrollElement: () => parentRef.current,
-        estimateSize: () => 56,
-        overscan: 8,
-      })
-    : null;
+  // Always call the hook (rules-of-hooks); it only does work when the list is long.
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 56,
+    overscan: 8,
+    enabled: useVirtual,
+  });
+  const rowVirtualizer = useVirtual ? virtualizer : null;
 
   return (
     <div className="flex flex-col h-full">
@@ -84,7 +91,13 @@ export default function PeopleList({ onSelect }: { onSelect: (p: Person) => void
       </div>
       <div ref={parentRef} className="flex-1 overflow-auto px-2">
         {useVirtual && rowVirtualizer ? (
-          <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: '100%', position: 'relative' }}>
+          <div
+            style={{
+              height: `${rowVirtualizer.getTotalSize()}px`,
+              width: '100%',
+              position: 'relative',
+            }}
+          >
             <AnimatePresence initial={false}>
               {rowVirtualizer.getVirtualItems().map((vi) => {
                 const p = items[vi.index];
@@ -97,7 +110,13 @@ export default function PeopleList({ onSelect }: { onSelect: (p: Person) => void
                     transition={{ duration: 0.12 }}
                     data-index={vi.index}
                     ref={rowVirtualizer.measureElement}
-                    style={{ position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${vi.start}px)` }}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      transform: `translateY(${vi.start}px)`,
+                    }}
                   >
                     <PersonRow p={p} onClick={() => onSelect(p)} />
                   </motion.div>

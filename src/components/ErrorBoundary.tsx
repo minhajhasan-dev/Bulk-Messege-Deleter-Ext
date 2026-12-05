@@ -33,7 +33,11 @@ class ErrorBoundary extends React.Component<Props, State> {
         <div className="p-4 text-sm">
           <div className="font-semibold text-red-600">Something went wrong</div>
           <div className="mt-1 text-xs text-gray-600">{error?.message || 'Unknown error'}</div>
-          <button type="button" onClick={this.handleReset} className="mt-2 px-2 py-1 border rounded">
+          <button
+            type="button"
+            onClick={this.handleReset}
+            className="mt-2 px-2 py-1 border rounded"
+          >
             Try again
           </button>
         </div>

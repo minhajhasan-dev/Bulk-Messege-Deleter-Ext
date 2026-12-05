@@ -2,13 +2,26 @@ import { describe, it, expect } from 'vitest';
 import { applyFilters, buildPredicate, histogramByDate } from './filters';
 import type { Message } from '../store/appStore';
 
-const baseTs = new Date('2023-05-01T12:00:00Z').getTime();
+// Local-time fixtures: filters operate on the user's local calendar day and clock.
+const baseTs = new Date(2023, 4, 1, 12, 0).getTime();
 
 const msgs: Message[] = [
   { id: '1', author: 'me', text: 'hello world', hasAttachment: false, timestamp: baseTs },
-  { id: '2', author: 'me', text: 'photo from trip', hasAttachment: true, timestamp: baseTs + 60_000 },
+  {
+    id: '2',
+    author: 'me',
+    text: 'photo from trip',
+    hasAttachment: true,
+    timestamp: baseTs + 60_000,
+  },
   { id: '3', author: 'them', text: 'reply', hasAttachment: false, timestamp: baseTs + 120_000 },
-  { id: '4', author: 'me', text: 'night msg', hasAttachment: false, timestamp: new Date('2023-05-02T02:00:00Z').getTime() },
+  {
+    id: '4',
+    author: 'me',
+    text: 'night msg',
+    hasAttachment: false,
+    timestamp: new Date(2023, 4, 2, 2, 0).getTime(),
+  },
 ];
 
 describe('filters', () => {

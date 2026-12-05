@@ -10,8 +10,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "strict": true,
-    "ignoreDeprecations": "6.0"
+    "strict": true
   },
   "include": ["src", "vite.config.ts", "tailwind.config.ts", "postcss.config.cjs", "*.d.ts"],
   "exclude": ["dist", "node_modules"]

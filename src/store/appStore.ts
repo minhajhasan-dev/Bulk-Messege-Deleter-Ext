@@ -84,5 +84,11 @@ export const useAppStore = create<AppState>((set) => ({
   setRunState: (s) => set({ runState: s }),
   setProgress: (p) => set({ progress: p }),
   addLog: (l) => set((st) => ({ logs: [...st.logs.slice(-200), l] })),
-  resetRun: () => set({ runState: 'idle', progress: { processed: 0, deleted: 0, total: 0 }, matchedMessages: [], previewStats: null }),
+  resetRun: () =>
+    set({
+      runState: 'idle',
+      progress: { processed: 0, deleted: 0, total: 0 },
+      matchedMessages: [],
+      previewStats: null,
+    }),
 }));

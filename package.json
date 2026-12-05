@@ -12,9 +12,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
+    "test:run": "vitest run",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check": "npm run lint && npm run typecheck && npm run test:run && npm run build"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

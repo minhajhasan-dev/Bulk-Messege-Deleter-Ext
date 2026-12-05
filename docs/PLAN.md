@@ -367,24 +367,15 @@ plus resume, and the README will say so.
     current match set.
   - Abort, Resume, Download log.
 
-## 10. Decisions I need from you
+## 10. Decisions (resolved 2026-12-05)
 
-1. **Unsend vs Remove for you.** I recommend **Unsend → for everyone** only. "Remove for you"
-   deletes nothing from the other person's side. Unsend leaves a "You unsent a message" placeholder
-   for both people.
-2. **Single conversation per run in the v1 UI** (the current select-one-person flow). The engine is
-   built as a conversation queue, so multi-select later is UI-only. I recommend single for v1.
-3. **Phase 0 as above**, including the lockfile sync and the two behaviour fixes (local-date
-   parsing, and `isLikelyMyMessage` word boundaries in Phase 3).
-4. **English-only Messenger UI for v1.** Menu labels and timestamps are matched as text. This will be
-   documented as a limitation.
-5. **End-to-end encrypted chats:** most personal chats now are, and on web they may live under a
-   different URL path. History may not load without restoring the secure-storage PIN. I'll handle
-   their thread URLs in `parseThreadIdFromHref` and confirm the rest on the live page in Phase 2. Flagged
-   here because it could limit how far back extraction reaches.
-6. **Tests:** I'll add tests for `parse.ts` and extend `authorship.test.ts` for `classifyAuthorship`.
-   Do you also want tests for the pure `runMachine.reduce` and `csv.ts`? They're pure, but outside
-   "adapter parsing helpers".
+1. **Unsend → for everyone** only. No "Remove for you" mode.
+2. **Single conversation per run** in the v1 UI. The engine is still a conversation queue.
+3. **Phase 0 approved** and done: lockfile sync, local-date parsing, lint, and timezone-safe fixtures.
+4. **English-only Messenger UI for v1**, documented as a limitation.
+5. **E2EE chats:** `parseThreadIdFromHref` handles their thread URLs. History loading is checked on
+   the live page in Phase 2.
+6. **Tests:** `parse.ts` helpers and `classifyAuthorship` only, per the brief. No reducer or CSV tests.
 
 ## 11. Risks worth knowing up front
 

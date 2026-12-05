@@ -18,11 +18,25 @@ function App() {
       <div className="flex-1 overflow-hidden">
         <AnimatePresence mode="wait">
           {!selectedPerson ? (
-            <motion.div key="people" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.18 }} className="h-full">
+            <motion.div
+              key="people"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18 }}
+              className="h-full"
+            >
               <PeopleList onSelect={(p) => useAppStore.getState().setSelectedPerson(p)} />
             </motion.div>
           ) : (
-            <motion.div key="actions" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} transition={{ duration: 0.18 }} className="h-full">
+            <motion.div
+              key="actions"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18 }}
+              className="h-full"
+            >
               <ConversationActions />
             </motion.div>
           )}
@@ -30,7 +44,11 @@ function App() {
       </div>
       {selectedPerson ? (
         <div className="px-3 py-2 border-t bg-white text-right">
-          <button type="button" className="text-xs text-blue-600 hover:underline" onClick={() => useAppStore.getState().setSelectedPerson(null)}>
+          <button
+            type="button"
+            className="text-xs text-blue-600 hover:underline"
+            onClick={() => useAppStore.getState().setSelectedPerson(null)}
+          >
             Back to People
           </button>
         </div>

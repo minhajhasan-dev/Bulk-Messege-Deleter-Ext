@@ -10,11 +10,13 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
       const u = new URL(tab.url);
       const host = u.hostname;
       if (/messenger\.com$/.test(host) || /facebook\.com$/.test(host)) {
-        chrome.sidePanel.setOptions({
-          tabId,
-          path: 'index.html',
-          enabled: true,
-        }).catch(() => {});
+        chrome.sidePanel
+          .setOptions({
+            tabId,
+            path: 'index.html',
+            enabled: true,
+          })
+          .catch(() => {});
       }
     } catch {
       // ignore
@@ -25,7 +27,17 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Forward to content script in the active tab if needed in future.
   if (message && message.type === 'getState') {
-    sendResponse({ ok: true, state: { site: 'unknown', status: 'idle', progress: {}, selectedIds: [], threads: [], errors: [] } });
+    sendResponse({
+      ok: true,
+      state: {
+        site: 'unknown',
+        status: 'idle',
+        progress: {},
+        selectedIds: [],
+        threads: [],
+        errors: [],
+      },
+    });
     return true;
   }
   sendResponse({ ok: true });
